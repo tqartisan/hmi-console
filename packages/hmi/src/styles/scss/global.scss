@@ -1,0 +1,109 @@
+@forward 'scrollbar';
+
+.global-custom-drawer {
+  .n-drawer-content-wrapper {
+    overflow: visible !important;
+
+    .n-drawer-content {
+      .n-drawer-header {
+        position: relative;
+        padding-left: 24px;
+
+        .n-drawer-header__main {
+          position: relative;
+          padding-left: 13px;
+
+          &::after {
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: block;
+            width: 4px;
+            height: 17px;
+            content: '';
+            background: #2f94e4;
+            border-radius: 2px;
+          }
+        }
+
+        .n-drawer-header__close {
+          position: absolute;
+          left: -28px;
+          width: 40px;
+          height: 40px;
+          background: url('@/assets/imgs/arrow.png') no-repeat center;
+          background-size: cover;
+          border: 3px solid #000;
+          border-radius: 50%;
+
+          &::before,
+          .n-base-icon {
+            display: none;
+          }
+        }
+      }
+    }
+  }
+}
+
+.global-action-btn {
+  color: rgb(var(--base-text-color));
+  text-align: center;
+  cursor: pointer;
+  background-color: rgb(var(--primary-color));
+  border-radius: 20px;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.global-operate-btn-box {
+  position: fixed;
+  top: 40%;
+  right: 0;
+  padding: 15px;
+  background: #17181b;
+  border: 1px solid #2d3134;
+  border-radius: 8px 0 0 8px;
+
+  .global-operate-stop-btn {
+    width: 73px;
+    height: 110px;
+    padding-top: 90px;
+    background: url('@/assets/imgs/stop.png') no-repeat;
+
+    &:hover {
+      opacity: 0.9;
+    }
+
+    &:active,
+    &:visited,
+    &:focus,
+    &:hover {
+      color: rgb(var(--base-text-color));
+      border: none;
+    }
+  }
+
+  .global-operate-action-btn {
+    width: 90px;
+    height: 60px;
+    padding: 9px 7px;
+    text-align: center;
+    cursor: pointer;
+    background: #2d3134;
+    border-radius: var(--border-base-radius);
+
+    &:hover {
+      background: rgb(0 112 201 / 10%);
+      border: 1px solid rgb(var(--primary-color));
+    }
+  }
+}
+
+.global-disabled-btn {
+  pointer-events: none;
+  cursor: not-allowed !important;
+  opacity: 0.5;
+}

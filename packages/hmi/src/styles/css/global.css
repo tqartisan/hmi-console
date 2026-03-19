@@ -1,0 +1,143 @@
+@import './reset.css';
+@import './nprogress.css';
+@import './transition.css';
+
+:root {
+  --text-gray-color: #414a50;
+  --text-shallow-color: #a3a3a3;
+  --border-base-color: #3f4041;
+  --font-size-large: 18px;
+  --font-size-huge: 18px;
+  --font-size-medium: 16px;
+  --border-base-radius: 6px;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+.main-content {
+  height: 100%;
+  padding: 0 !important;
+  background: url('@/assets/imgs/main_bg.png') no-repeat center;
+  background-size: 100% 100%;
+}
+
+.main-content-header {
+  z-index: 98;
+  display: flex;
+  align-items: center;
+  height: 50px;
+  margin-right: 250px;
+  margin-left: 60px;
+  font-size: var(--font-size-huge);
+  color: white;
+}
+
+.main-content-border {
+  height: calc(100% - 50px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.main-content-wrap {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.text-gray-color {
+  color: var(--text-gray-color);
+}
+
+.text-shallow-color {
+  color: var(--text-shallow-color);
+}
+
+.text-primary-color {
+  color: rgb(var(--base-text-color));
+}
+
+.text-theme-color {
+  color: rgb(var(--primary-color));
+}
+
+.text-icon-large {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.text-icon-huge {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.font-size-large {
+  font-size: var(--font-size-large);
+}
+
+.font-size-huge {
+  font-size: var(--font-size-huge);
+}
+
+.n-data-table .n-data-table-td {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.n-data-table .n-data-table-th {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.n-timeline .n-timeline-item .n-timeline-item-content .n-timeline-item-content__title {
+  /* margin: -6px 0 6px; */
+  font-size: var(--font-size-large);
+}
+
+.n-drawer .n-drawer-content .n-drawer-header {
+  font-size: var(--font-size-huge);
+  font-weight: 600;
+}
+
+.n-dialog .n-dialog__title {
+  font-size: var(--font-size-huge);
+}
+
+.n-notification-container .n-notification .n-notification-main .n-notification-main__header {
+  font-size: var(--font-size-huge);
+}
+
+.n-message .n-message__content {
+  font-size: var(--font-size-large);
+}
+
+.n-alert .n-alert-body .n-alert-body__title {
+  font-size: var(--font-size-medium);
+}
+
+.n-data-table .n-data-table__pagination {
+  justify-content: center;
+}
+
+.n-form-item .n-form-item-label {
+  font-size: var(--font-size-medium);
+}
+
+.no-capability-text {
+  color: var(--text-shallow-color);
+}
+
+.n-spin-container {
+  height: 100%;
+}
+
+.n-spin-content {
+  height: 100%;
+}

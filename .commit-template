@@ -1,0 +1,47 @@
+# <type>(<scope>): <subject>
+# |<----  限制在 100 个字符以内  ---->|
+
+# body（可选）
+# |<----  每行限制在 72 个字符以内  ---->|
+
+# footer（可选）
+
+# --- COMMIT 规范 ---
+# type 类型（必填）：
+#   feat:     新功能
+#   fix:      修复 Bug
+#   docs:     文档变更
+#   style:    代码格式（不影响功能，例如空格、分号等格式修正）
+#   refactor: 代码重构（既不是新增功能，也不是修复 Bug）
+#   perf:     性能优化
+#   test:     测试相关
+#   build:    构建系统或外部依赖变更（例如修改 package.json、webpack 配置等）
+#   ci:       CI 配置文件变更（例如 .gitlab-ci.yml、GitHub Actions）
+#   cd:       CD 配置变更
+#   revert:   回退提交
+#   version:  版本发布
+#
+# scope 范围（必填）：
+#   模块名或影响范围，例如：screen, utils, build, docker 等
+#
+# subject 主题（必填）：
+#   简短描述，不超过 50 字符
+#   使用祈使句，首字母小写，结尾不加句号
+#
+# body 正文（可选）：
+#   详细描述本次提交的目的、原因、影响等
+#   每行不超过 72 字符
+#
+# footer 脚注（可选）：
+#   关闭的 Issue、Breaking Changes 等信息
+#   例如：Closes #123, #456
+#        BREAKING CHANGE: xxx
+#
+# --- 示例 ---
+# feat(screen): 添加实时数据刷新功能
+#
+# - 添加 WebSocket 连接管理
+# - 实现数据自动刷新机制
+# - 优化页面渲染性能
+#
+# Closes #123

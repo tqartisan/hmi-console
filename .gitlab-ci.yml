@@ -1,0 +1,112 @@
+spec:
+  inputs:
+    app_name:
+      description: "应用名称"
+      default: "hmi-console"
+      type: string
+    tag_override:
+      description: "重写镜像tag，必须满足[0-9A-Za-z-]。默认以【%Y%m%d-%H%M%S-GIT_COMMIT_ID-GIT_COMMIT_BRANCH】或git tag作为镜像tag"
+      default: ""
+      type: string
+---
+stages:
+  - build
+
+variables:
+  APP_NAME: $[[ inputs.app_name ]]        # 应用名称，如：my-app
+  TAG_OVERRIDE: $[[ inputs.tag_override ]]  # 制品tag覆盖，默认为[APP_NAME-PIPELINE_CREATED_TIME-GIT_COMMIT_SHORT_SHA-GIT_COMMIT_BRANCH.tar]
+
+
+before_script:
+  - export TZ=Asia/Shanghai
+  - |
+    DATE_PART=$(echo "$CI_PIPELINE_CREATED_AT" | cut -d'T' -f1 | tr -d '-')
+    TIME_PART=$(echo "$CI_PIPELINE_CREATED_AT" | cut -d'T' -f2 | cut -d'+' -f1 | tr -d ':')
+    export PIPELINE_CREATED_TIME="${DATE_PART}-${TIME_PART}"
+  - export TAG="${PIPELINE_CREATED_TIME}-${CI_COMMIT_SHORT_SHA}-${CI_COMMIT_BRANCH}"
+  - export NEED_UPLOAD="false"
+  - export MIRROR_URL_PATH="Artisan_Data/v2/hmi-component"
+  - |
+    # 如果是 代码标签 推送，替换tag为代码标签
+    if [ -n "$CI_COMMIT_TAG" ]; then
+      export TAG="$CI_COMMIT_TAG"
+      export NEED_UPLOAD="true"
+    fi
+    # 如果是传参手动重写了tag ，替换tag为重写的tag
+    if [ -n "$TAG_OVERRIDE" ]; then
+      export TAG="$TAG_OVERRIDE"
+      export NEED_UPLOAD="true"
+    fi
+    # 如果是每日构建
+    if [ "$CI_PIPELINE_SOURCE" == "schedule" ]; then
+      BUILD_DATE=$(echo "$CI_PIPELINE_CREATED_AT" | cut -d'T' -f1 | tr -d '-')
+      export TAG="daily$BUILD_DATE"
+      export NEED_UPLOAD="true"
+    fi
+  - export MIRROR_PATH="/data/www/$MIRROR_URL_PATH"
+  - export ARTIFACT_FILE="$APP_NAME-$TAG.tar"
+
+
+# ========================================
+# amd64 架构镜像构建（在 amd64 主机上原生构建）
+# ========================================
+build:
+  stage: build
+  image: reg.tqartisan.com/base/node:22.21.1-base
+  tags:
+    - Artisan_Data_Platform_Runner
+  script:
+    - |
+      # 安装基础依赖
+      pnpm install --frozen-lockfile
+
+      # 执行构建
+      pnpm -F hmi run build-only
+
+      # 打包制品
+      cd packages/hmi/
+      tar -cvf $ARTIFACT_FILE dist/
+
+      cp $ARTIFACT_FILE ../../
+
+      if [ "$NEED_UPLOAD" == "true" ]; then
+        # 创建临时私钥文件
+        SSH_KEY_FILE=$(mktemp)
+        echo "$MIRRORS_SERVER_SSH_PRIVATE_KEY" > "$SSH_KEY_FILE"
+        chmod 600 "$SSH_KEY_FILE"
+
+        echo "开始上传制品到服务器（${MIRRORS_SERVER_SSH_USER}@${MIRRORS_SERVER_IP}）..."
+        # 执行 scp 上传
+        if scp -i "$SSH_KEY_FILE" -o StrictHostKeyChecking=no $ARTIFACT_FILE "${MIRRORS_SERVER_SSH_USER}@${MIRRORS_SERVER_IP}:${MIRROR_PATH}/${ARTIFACT_FILE}"; then
+          echo "✅ 制品上传成功: https://mirrors.tqartisan.com/${MIRROR_URL_PATH}/${ARTIFACT_FILE}"
+        else
+          echo "❌ 制品上传失败"
+          rm -f "$SSH_KEY_FILE"
+          exit 1
+        fi
+        # 清理私钥文件
+        rm -f "$SSH_KEY_FILE"
+        echo "私钥文件已清理"
+      fi
+
+      echo "制品临时存储于gitlab该job artifact中: https://git.tqartisan.com/artisan-data-platform/hmi-console/-/jobs/$CI_JOB_ID/artifacts/download?file_type=archive"
+      echo "有效期 1 小时"
+  artifacts:
+    paths:
+      - $APP_NAME-*.tar
+    expire_in: 1 hour
+    name: $APP_NAME-archive
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+      when: never
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    # 允许条件
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: on_success
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: on_success
+    - if: $CI_COMMIT_TAG
+      when: on_success
+    # 默认不运行
+    - when: never

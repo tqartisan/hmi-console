@@ -1,0 +1,9 @@
+shellEmulator: true
+
+trustPolicy: no-downgrade
+
+packages:
+  - packages/**/*
+peerDependencyRules:
+  allowedVersions:
+    '@typescript-eslint/utils>eslint': ^9.0.0

@@ -1,0 +1,10 @@
+{
+  "extends": "./tq-config/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "rootDir": ".",
+    "moduleResolution": "node"
+  },
+  "include": ["packages/**/src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

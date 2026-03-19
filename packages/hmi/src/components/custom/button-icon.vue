@@ -1,0 +1,46 @@
+<script setup lang="ts">
+  import type { PopoverPlacement } from 'naive-ui'
+  import { twMerge } from 'tailwind-merge'
+
+  defineOptions({
+    name: 'ButtonIcon',
+    inheritAttrs: false,
+  })
+
+  const props = withDefaults(defineProps<Props>(), {
+    class: '',
+    icon: '',
+    tooltipContent: '',
+    tooltipPlacement: 'bottom',
+    zIndex: 98,
+  })
+
+  interface Props {
+    /** Button class */
+    class?: string
+    /** Iconify icon name */
+    icon?: string
+    /** Tooltip content */
+    tooltipContent?: string
+    /** Tooltip placement */
+    tooltipPlacement?: PopoverPlacement
+    zIndex?: number
+  }
+
+  const DEFAULT_CLASS = 'h-[42px] text-icon font-size'
+</script>
+
+<template>
+  <n-tooltip :placement="tooltipPlacement" :z-index="zIndex" :disabled="!tooltipContent">
+    <template #trigger>
+      <n-button quaternary size="large" :class="twMerge(DEFAULT_CLASS, props.class)" v-bind="$attrs" class="p-10px">
+        <div class="flex-center gap-6px">
+          <slot>
+            <svg-icon :icon="icon" />
+          </slot>
+        </div>
+      </n-button>
+    </template>
+    {{ tooltipContent }}
+  </n-tooltip>
+</template>
