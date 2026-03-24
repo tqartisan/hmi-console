@@ -10,11 +10,17 @@ spec:
       type: string
 ---
 stages:
+  - sonar
   - build
 
 variables:
   APP_NAME: $[[ inputs.app_name ]]        # 应用名称，如：my-app
   TAG_OVERRIDE: $[[ inputs.tag_override ]]  # 制品tag覆盖，默认为[APP_NAME-PIPELINE_CREATED_TIME-GIT_COMMIT_SHORT_SHA-GIT_COMMIT_BRANCH.tar]
+  # ========================================
+  # Sonar扫描控制变量，一般不变
+  # ========================================
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
+  GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
 
 
 before_script:
@@ -46,6 +52,34 @@ before_script:
   - export MIRROR_PATH="/data/www/$MIRROR_URL_PATH"
   - export ARTIFACT_FILE="$APP_NAME-$TAG.tar"
 
+sonar:
+  stage: sonar
+  image: reg.tqartisan.com/base/sonar-scanner-cli:11
+  tags:
+    - Artisan_Data_Platform_Runner
+  cache:
+    policy: pull-push
+    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
+    paths:
+      - "${SONAR_USER_HOME}/cache"
+      - sonar-scanner/
+  script:
+    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
+  allow_failure: true
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+      when: never
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    # 允许条件
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: on_success
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: on_success
+    - if: $CI_COMMIT_TAG
+      when: on_success
+    # 默认不运行
+    - when: never
 
 # ========================================
 # amd64 架构镜像构建（在 amd64 主机上原生构建）
